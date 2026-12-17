@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.22621.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>钉子</AssemblyName>
+    <RootNamespace>Nail</RootNamespace>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PlatformTarget>x64</PlatformTarget>
+    <Platforms>x64</Platforms>
+    <Version>0.5.1</Version>
+    <Product>钉子</Product>
+    <AssemblyTitle>钉子</AssemblyTitle>
+    <Description>钉子桌面工具箱</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- WPF needs DPI awareness from app.manifest; the WinForms WFAC010 advice conflicts with that. -->
+    <NoWarn>$(NoWarn);WFAC010</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+    <Resource Include="Assets\tray.ico" />
+    <Resource Include="Assets\nail.cur" />
+    <Resource Include="Assets\nail_tool.png" />
+    <Resource Include="Assets\scissors.cur" />
+    <Resource Include="Assets\eraser.cur" />
+    <Resource Include="Assets\scissors_tool.png" />
+    <Resource Include="Assets\eraser_tool.png" />
+    <Resource Include="Assets\marker.cur" />
+    <Resource Include="Assets\marker_tool.png" />
+    <Resource Include="Assets\deform.cur" />
+    <Resource Include="Assets\deform_tool.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Vortice.D3DCompiler" Version="3.9.0" />
+    <PackageReference Include="Vortice.Direct3D11" Version="3.9.0" />
+    <PackageReference Include="Vortice.DirectComposition" Version="3.9.0" />
+    <PackageReference Include="Vortice.DXGI" Version="3.9.0" />
+  </ItemGroup>
+
+</Project>

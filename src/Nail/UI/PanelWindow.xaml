@@ -1,0 +1,235 @@
+<Window x:Class="Nail.UI.PanelWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="钉子"
+        Width="340" Height="450"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        WindowStartupLocation="CenterScreen"
+        FontFamily="Microsoft YaHei UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        Closing="Window_Closing"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        IsVisibleChanged="Window_IsVisibleChanged"
+        Loaded="Window_Loaded">
+    <Window.Resources>
+        <Style x:Key="TitleBarButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#A6AEBA" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2E363F" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3A444F" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="GhostButton" TargetType="Button">
+            <Setter Property="Foreground" Value="#D6DEE8" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="#3F4B57" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2E353D" />
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#4B5764" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#272E35" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.42" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="StateCloseButton" TargetType="Button" BasedOn="{StaticResource GhostButton}">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="BorderBrush" Value="#404B57" />
+        </Style>
+
+        <DataTemplate x:Key="PinnedWindowTemplate">
+            <Border Background="#232A31"
+                    BorderBrush="#343E48"
+                    BorderThickness="1"
+                    CornerRadius="14"
+                    Padding="12"
+                    Margin="0,0,0,8"
+                    ToolTip="{Binding PinnedTimeText}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0"
+                            Width="32"
+                            Height="32"
+                            CornerRadius="9"
+                            Background="#1B2025"
+                            BorderBrush="#3A4550"
+                            BorderThickness="1"
+                            VerticalAlignment="Top">
+                        <Image Source="{Binding IconSource}"
+                               Width="22"
+                               Height="22"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="10,0,8,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Title}"
+                                    Foreground="#F3EFE5"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding DetailText}"
+                                    Foreground="#A6AEBA"
+                                    FontSize="10"
+                                    Margin="0,3,0,0"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2"
+                            Style="{StaticResource StateCloseButton}"
+                            Content="关闭状态"
+                            Click="CloseState_Click"
+                            VerticalAlignment="Center" />
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Border CornerRadius="20"
+            Background="#1C2127"
+            BorderBrush="#3B4651"
+            BorderThickness="1">
+        <Grid Margin="20,18,20,16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Image x:Name="HeaderIcon"
+                       Width="36"
+                       Height="36"
+                       Margin="0,0,12,0"
+                       VerticalAlignment="Center"
+                       RenderOptions.BitmapScalingMode="HighQuality" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="钉子" Foreground="#F3EFE5" FontSize="20" FontWeight="Bold" />
+                    <TextBlock x:Name="SubtitleText"
+                               Foreground="#A6AEBA"
+                               FontSize="10.5"
+                               Margin="0,2,0,0" />
+                </StackPanel>
+                <Button Grid.Column="2"
+                        Style="{StaticResource TitleBarButton}"
+                        Content="×"
+                        ToolTip="隐藏到托盘"
+                        Click="HidePanel_Click" />
+            </Grid>
+
+            <Border Grid.Row="1"
+                    BorderBrush="#303944"
+                    BorderThickness="0,1,0,0"
+                    Margin="0,12,0,10"
+                    Padding="0,10,0,0">
+                <Border Background="#352D1F"
+                        BorderBrush="#766039"
+                        BorderThickness="1"
+                        CornerRadius="15"
+                        Padding="12,6"
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center">
+                    <TextBlock x:Name="CountChipText" Foreground="#EAC88C" FontSize="11" />
+                </Border>
+            </Border>
+
+            <Grid Grid.Row="2">
+                <ScrollViewer x:Name="WindowScroll"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="WindowList" ItemTemplate="{StaticResource PinnedWindowTemplate}" />
+                </ScrollViewer>
+                <StackPanel x:Name="EmptyState"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Margin="0,14,0,18">
+                    <Image x:Name="EmptyStateIcon"
+                           Width="56"
+                           Height="56"
+                           Opacity="0.92"
+                           RenderOptions.BitmapScalingMode="HighQuality" />
+                    <TextBlock Text="在托盘选择工具开始操作"
+                               Foreground="#D6DEE8"
+                               FontSize="14"
+                               HorizontalAlignment="Center"
+                               Margin="0,14,0,0" />
+                </StackPanel>
+            </Grid>
+
+            <Border Grid.Row="3"
+                    BorderBrush="#303944"
+                    BorderThickness="0,1,0,0"
+                    Margin="0,12,0,0"
+                    Padding="0,12,0,0">
+                <Button x:Name="CancelAllButton"
+                        Style="{StaticResource GhostButton}"
+                        Content="全部取消"
+                        Click="CancelAll_Click"
+                        HorizontalAlignment="Right" />
+            </Border>
+        </Grid>
+    </Border>
+</Window>

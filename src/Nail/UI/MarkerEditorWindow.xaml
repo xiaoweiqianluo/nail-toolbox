@@ -1,0 +1,225 @@
+<Window x:Class="Nail.UI.MarkerEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="记号笔"
+        Width="200"
+        Height="200"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        Topmost="True"
+        WindowStartupLocation="Manual"
+        ShowActivated="True"
+        Focusable="True"
+        FontFamily="Microsoft YaHei UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        SourceInitialized="Window_SourceInitialized"
+        Loaded="Window_Loaded"
+        ContentRendered="Window_ContentRendered"
+        Closed="Window_Closed"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Window.Resources>
+        <Style x:Key="EditorButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="#46515D" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Foreground" Value="#E6DDE8" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="Cursor" Value="Arrow" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2E363F" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#3A444F" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.4" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryEditorButton" TargetType="Button" BasedOn="{StaticResource EditorButton}">
+            <Setter Property="Background" Value="#EAC88C" />
+            <Setter Property="BorderBrush" Value="#EAC88C" />
+            <Setter Property="Foreground" Value="#14171A" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="SizeButton" TargetType="Button" BasedOn="{StaticResource EditorButton}">
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="MinWidth" Value="28" />
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="Root" Background="Transparent">
+        <Canvas x:Name="GuideLayer" IsHitTestVisible="False">
+            <Canvas x:Name="DimLayer" />
+            <Border x:Name="TargetBorder"
+                    BorderBrush="#F2D8A956"
+                    BorderThickness="2"
+                    CornerRadius="2"
+                    Background="Transparent"
+                    Visibility="Collapsed" />
+        </Canvas>
+
+        <Canvas x:Name="StrokeLayer" IsHitTestVisible="False" />
+
+        <Border x:Name="DrawSurface"
+                Background="#05000000"
+                Cursor="Cross"
+                MouseLeftButtonDown="DrawSurface_MouseLeftButtonDown"
+                MouseMove="DrawSurface_MouseMove"
+                MouseLeftButtonUp="DrawSurface_MouseLeftButtonUp"
+                MouseRightButtonDown="DrawSurface_MouseRightButtonDown" />
+
+        <Border HorizontalAlignment="Left"
+                VerticalAlignment="Top"
+                Margin="18"
+                Background="#F01C2127"
+                BorderBrush="#3B4651"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="10,6"
+                Cursor="Arrow">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="记号笔"
+                           Foreground="#EAC88C"
+                           FontSize="13"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"
+                           Margin="2,0,10,0" />
+                <Border x:Name="YellowSwatch"
+                        Tag="Yellow"
+                        Width="22"
+                        Height="22"
+                        CornerRadius="11"
+                        Background="#FFFFE45C"
+                        BorderBrush="#FFFFFF"
+                        BorderThickness="1"
+                        Cursor="Hand"
+                        ToolTip="黄色（1）"
+                        MouseLeftButtonDown="ColorSwatch_MouseLeftButtonDown"
+                        Margin="0,0,5,0" />
+                <Border x:Name="GreenSwatch"
+                        Tag="Green"
+                        Width="22"
+                        Height="22"
+                        CornerRadius="11"
+                        Background="#FF69DB8C"
+                        BorderBrush="#46515D"
+                        BorderThickness="1"
+                        Cursor="Hand"
+                        ToolTip="绿色（2）"
+                        MouseLeftButtonDown="ColorSwatch_MouseLeftButtonDown"
+                        Margin="0,0,5,0" />
+                <Border x:Name="PinkSwatch"
+                        Tag="Pink"
+                        Width="22"
+                        Height="22"
+                        CornerRadius="11"
+                        Background="#FFFF78B3"
+                        BorderBrush="#46515D"
+                        BorderThickness="1"
+                        Cursor="Hand"
+                        ToolTip="粉色（3）"
+                        MouseLeftButtonDown="ColorSwatch_MouseLeftButtonDown"
+                        Margin="0,0,5,0" />
+                <Border x:Name="BlueSwatch"
+                        Tag="Blue"
+                        Width="22"
+                        Height="22"
+                        CornerRadius="11"
+                        Background="#FF70B9FF"
+                        BorderBrush="#46515D"
+                        BorderThickness="1"
+                        Cursor="Hand"
+                        ToolTip="蓝色（4）"
+                        MouseLeftButtonDown="ColorSwatch_MouseLeftButtonDown"
+                        Margin="0,0,8,0" />
+                <Border Width="1"
+                        Height="20"
+                        Background="#46515D"
+                        VerticalAlignment="Center"
+                        Margin="0,0,6,0" />
+                <Button x:Name="WidthMinusButton"
+                        Content="−"
+                        Style="{StaticResource SizeButton}"
+                        Click="WidthMinusButton_Click"
+                        ToolTip="减小笔粗（−）"
+                        Margin="0,0,2,0" />
+                <TextBlock x:Name="WidthText"
+                           Foreground="#D6DEE8"
+                           FontSize="10.5"
+                           VerticalAlignment="Center"
+                           Margin="2,0,2,0" />
+                <Button x:Name="WidthPlusButton"
+                        Content="+"
+                        Style="{StaticResource SizeButton}"
+                        Click="WidthPlusButton_Click"
+                        ToolTip="增大笔粗（=）"
+                        Margin="0,0,8,0" />
+                <Button x:Name="UndoButton"
+                        Content="撤销"
+                        Style="{StaticResource EditorButton}"
+                        Click="UndoButton_Click"
+                        ToolTip="撤销上一笔（Backspace）"
+                        Margin="0,0,6,0" />
+                <Button x:Name="ClearButton"
+                        Content="清空"
+                        Style="{StaticResource EditorButton}"
+                        Click="ClearButton_Click"
+                        ToolTip="清空全部笔迹"
+                        Margin="0,0,6,0" />
+                <Button x:Name="ConfirmButton"
+                        Content="确认标记"
+                        Style="{StaticResource PrimaryEditorButton}"
+                        Click="ConfirmButton_Click"
+                        Margin="0,0,6,0" />
+                <Button x:Name="CancelButton"
+                        Content="取消"
+                        Style="{StaticResource EditorButton}"
+                        Click="CancelButton_Click" />
+                <TextBlock x:Name="ToolbarInfo"
+                           Foreground="#A6AEBA"
+                           FontSize="10.5"
+                           VerticalAlignment="Center"
+                           Margin="10,0,2,0" />
+            </StackPanel>
+        </Border>
+
+        <Border HorizontalAlignment="Left"
+                VerticalAlignment="Bottom"
+                Margin="18"
+                Background="#D91C2127"
+                BorderBrush="#3B4651"
+                BorderThickness="1"
+                CornerRadius="10"
+                Padding="10,5"
+                IsHitTestVisible="False">
+            <TextBlock x:Name="StatusText"
+                       Foreground="#C6CED8"
+                       FontSize="11" />
+        </Border>
+    </Grid>
+</Window>
