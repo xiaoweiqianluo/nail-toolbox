@@ -26,7 +26,7 @@
 
 ### 启动与托盘
 
-1. 从 [Releases](https://github.com/xiaoweiqianluo/nail-toolbox/releases/latest) 下载 `钉子.exe` 并运行（自行构建时输出在 `dist\钉子.exe`）。程序常驻系统托盘。
+1. 从 [Releases](https://github.com/xiaoweiqianluo/nail-toolbox/releases/latest) 下载 `Nail-0.5.1-win-x64.exe` 并运行（自行构建时输出在 `dist\钉子.exe`）。程序常驻系统托盘。
 2. Windows 11 可能把新程序图标收进托盘溢出区（任务栏右下角的 `^`）。可以点击 `^` 找到“钉子”，或在 **设置 → 个性化 → 任务栏 → 其他系统托盘图标** 中把它设为显示。
 3. 右键托盘图标，菜单中依次有：**钉子、剪刀、橡皮、记号笔、变形、后台面板、退出**。
 
